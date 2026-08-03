@@ -1,0 +1,93 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "trustharness"
+version = "0.1.0"
+description = "Deterministic security tests for tool-using AI agents using synthetic MCP environments."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+authors = [{ name = "Ofir" }]
+keywords = [
+  "ai",
+  "agents",
+  "security",
+  "mcp",
+  "pytest",
+  "testing",
+  "prompt-injection",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Typing :: Typed",
+  "Topic :: Software Development :: Testing",
+  "Topic :: Security",
+]
+dependencies = [
+  "mcp>=1.27,<2",
+  "pydantic>=2.10,<3",
+  "typer>=0.15,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "mypy>=1.15,<2",
+  "pytest>=8.3,<9",
+  "pytest-asyncio>=0.25,<1",
+  "pytest-cov>=6,<7",
+  "ruff>=0.9,<1",
+]
+
+[project.scripts]
+trustharness = "trustharness.cli:app"
+
+[project.entry-points.pytest11]
+trustharness = "trustharness.pytest_plugin"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/trustharness"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/LICENSE",
+  "/README.md",
+  "/pyproject.toml",
+  "/src/trustharness",
+  "/docs",
+  "/examples",
+  "/tests/test_*.py",
+  "/tests/integrations/test_agno.py",
+  "/tests/integrations/test_beeai.py",
+  "/tests/integrations/test_pydantic_ai.py",
+  "/tests/integrations/test_smolagents.py",
+]
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers --strict-config"
+asyncio_mode = "auto"
+testpaths = ["tests"]
+markers = [
+  "integration: tests requiring an external agent checkout, runtime, and model credentials",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+packages = ["trustharness"]
